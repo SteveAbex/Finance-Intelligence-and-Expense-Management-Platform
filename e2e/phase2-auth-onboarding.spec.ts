@@ -105,8 +105,10 @@ test("complete onboarding with accounts, a loan, categories and a goal", async (
   await expect(page).toHaveURL(/\/home\?notice=welcome/);
   await expect(page.getByText("Your account is set up.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Hello, Ada" })).toBeVisible();
-  await expect(page.getByText("₦480,250.75")).toBeVisible();
-  await expect(page.getByText("₦1,500,000.00")).toBeVisible();
+  await expect(page.getByText("₦480,250.75").first()).toBeVisible();
+  // The loan appears in the account list and as total debt on the dashboard.
+  await expect(page.getByTestId("stat-debt")).toContainText("₦1,500,000.00");
+  await expect(page.getByRole("region", { name: "Accounts" }).getByText("₦1,500,000.00")).toBeVisible();
   await expect(page.getByText("₦1,950,000.00")).toBeVisible();
 
   // Onboarding cannot be submitted twice.

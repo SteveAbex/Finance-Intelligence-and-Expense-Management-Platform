@@ -494,11 +494,21 @@ isOneToOne: false
             "complete_onboarding":
 { Args: { "payload": Json }; Returns: undefined
                            },
+"ledger_summary":
+{ Args: { "p_from": string,"p_to": string,"p_workspace": string }; Returns: {
+              "base_amount_minor": number,"base_interest_minor": number,"category_id": string,"from_wallet_id": string,"is_essential": boolean,"is_fixed": boolean,"kind": string,"occurred_on": string,"payment_method": string,"to_wallet_id": string,"txn_count": number
+            }[]
+                           },
 "log_user_event":
 { Args: { "details"?: Json,"event": string }; Returns: undefined
                            },
 "run_due_recurring":
 { Args: { "as_of": string }; Returns: number
+                           },
+"wallet_daily_flows":
+{ Args: { "p_after": string,"p_workspace": string }; Returns: {
+              "net_minor": number,"occurred_on": string,"wallet_id": string
+            }[]
                            }
           }
           Enums: {
