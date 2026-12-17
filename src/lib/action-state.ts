@@ -3,6 +3,7 @@ import type { FieldErrors } from "@/lib/validation";
 export type ActionState = {
   error?: string;
   success?: string;
+  warning?: string;
   fieldErrors?: FieldErrors;
   values?: Record<string, string>;
 };

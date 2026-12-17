@@ -218,7 +218,7 @@ export async function buildTransaction(
     else primaryMinor = money("walletAmount", t.walletAmount, cur.get(primary.currency));
   }
 
-  let fromMinor: bigint | null = from ? (from === primary ? primaryMinor : null) : null;
+  const fromMinor: bigint | null = from ? (from === primary ? primaryMinor : null) : null;
   let toMinor: bigint | null = to ? (to === primary ? primaryMinor : null) : null;
 
   let principal: bigint | null = null;

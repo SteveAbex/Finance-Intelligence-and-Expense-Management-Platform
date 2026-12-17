@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
   // Every page here is per-user and rendered at request time, so Cache Components is not used.
   cacheComponents: false,
   poweredByHeader: false,
+  experimental: {
+    // Receipts are uploaded through a server action (10 MB file limit plus form overhead).
+    serverActions: { bodySizeLimit: "11mb" },
+  },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

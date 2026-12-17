@@ -6,6 +6,7 @@ import { cx } from "@/components/ui";
 
 const LINKS = [
   { href: "/home", label: "Home" },
+  { href: "/transactions", label: "Transactions" },
   { href: "/settings/wallets", label: "Accounts" },
   { href: "/settings/categories", label: "Categories" },
   { href: "/settings/profile", label: "Settings" },
@@ -13,6 +14,7 @@ const LINKS = [
 
 function isActive(pathname: string, href: string) {
   if (href === "/settings/profile") return pathname.startsWith("/settings") && !LINKS.some((x) => x.href !== href && pathname === x.href);
+  if (href === "/transactions") return pathname === href || pathname.startsWith("/transactions/");
   return pathname === href;
 }
 
@@ -21,13 +23,13 @@ export function MobileNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {LINKS.map((l) => {
           const active = isActive(pathname, l.href);
           return (
             <li key={l.href}>
               <Link href={l.href} aria-current={active ? "page" : undefined}
-                className={cx("flex min-h-14 items-center justify-center text-xs font-semibold", active ? "text-accent" : "text-muted")}>
+                className={cx("flex min-h-14 items-center justify-center px-1 text-center text-[11px] font-semibold leading-tight", active ? "text-accent" : "text-muted")}>
                 {l.label}
               </Link>
             </li>
