@@ -33,13 +33,13 @@ test("public pages fit the screen", async ({ page }) => {
 test("app pages fit the screen and navigation works", async ({ page }) => {
   await signIn(page, email, password);
   await expect(page).toHaveURL(/\/home/);
-  for (const path of ["/home", "/transactions", "/transactions/new", "/transactions/import", "/settings/wallets", "/settings/categories", "/settings/profile", "/settings/notifications", "/settings/security", "/settings/privacy"]) {
+  for (const path of ["/home", "/transactions", "/transactions/new", "/transactions/import", "/budgets", "/goals", "/settings/wallets", "/settings/categories", "/settings/profile", "/settings/notifications", "/settings/security", "/settings/privacy"]) {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
     await expectNoHorizontalOverflow(page);
   }
   await page.goto("/home");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Categories" }).click();
-  await expect(page).toHaveURL(/\/settings\/categories/);
-  await expect(page.getByRole("heading", { name: "Expense" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Budgets" }).click();
+  await expect(page).toHaveURL(/\/budgets/);
+  await expect(page.getByRole("heading", { name: "Budgets", level: 1 })).toBeVisible();
 });

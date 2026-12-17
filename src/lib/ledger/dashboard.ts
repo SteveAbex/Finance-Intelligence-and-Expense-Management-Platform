@@ -28,10 +28,11 @@ export async function loadDashboard(params: DashboardParams) {
   const walletFilter = params.wallet && UUID.test(params.wallet) && wallets.some((w) => w.id === params.wallet) ? params.wallet : "";
 
   const earliest = [period.prevFrom, period.trendFrom].sort()[0];
-  const [summary, balances, flows] = await Promise.all([
+  const [summary, balances, flows, overall] = await Promise.all([
     supabase.rpc("ledger_summary", { p_workspace: workspace.id, p_from: earliest, p_to: period.to }),
     supabase.from("wallet_balances").select("wallet_id, balance_minor, currency, type").eq("workspace_id", workspace.id),
     supabase.rpc("wallet_daily_flows", { p_workspace: workspace.id, p_after: addDays(period.trendFrom, -1) }),
+    supabase.from("budgets").select("amount_minor").eq("workspace_id", workspace.id).is("category_id", null).maybeSingle(),
   ]);
   if (summary.error || balances.error || flows.error) throw new Error("Could not load dashboard data");
 
@@ -84,7 +85,7 @@ export async function loadDashboard(params: DashboardParams) {
   const byEssential = named(spendingByFlag(rows, period.from, period.to, "is_essential"), flagLabel("Essential", "Discretionary"), flagColor);
   const byFixed = named(spendingByFlag(rows, period.from, period.to, "is_fixed"), flagLabel("Fixed", "Variable"), flagColor);
 
-  const monthlyBudget = profile.monthly_budget_minor ?? null;
+  const monthlyBudget = overall.data ? Number(overall.data.amount_minor) : null;
   const budget = monthlyBudget ? periodBudget(monthlyBudget, period.from, period.to) : null;
 
   return {

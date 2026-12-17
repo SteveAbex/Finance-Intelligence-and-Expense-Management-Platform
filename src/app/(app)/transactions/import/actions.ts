@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireProfile } from "@/lib/auth/dal";
 import { buildTransaction, type TransactionRow } from "@/lib/domain/transactions";
 import { importRequestSchema, mapImportRow } from "@/lib/domain/import";
+import { refreshBudgetAlerts } from "@/lib/ledger/budgets";
 import { loadLedger, rateLookup } from "@/lib/ledger/server";
 
 export type ImportState = {
@@ -129,6 +130,7 @@ export async function importTransactionsAction(_prev: ImportState, formData: For
     }
     await supabase.from("import_batches").update({ imported_count: fresh.length }).eq("id", batch.id);
   }
+  await refreshBudgetAlerts();
   revalidatePath("/transactions");
   revalidatePath("/home");
   return { result: { batchId: batch.id, imported: fresh.length, duplicates, skipped: skipped.slice(0, 200) } };
@@ -145,6 +147,7 @@ export async function undoImportAction(formData: FormData) {
     .eq("workspace_id", workspace.id)
     .eq("import_batch_id", id.data)
     .is("deleted_at", null);
+  await refreshBudgetAlerts();
   revalidatePath("/transactions");
   revalidatePath("/home");
   redirect("/transactions?notice=import-undone");

@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "attachments": {
+            "alerts": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"kind": string,"period_key": string,"read_at": string | null,"ref_id": string,"title": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"id"?: string,"kind": string,"period_key": string,"read_at"?: string | null,"ref_id": string,"title": string,"workspace_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"period_key"?: string,"read_at"?: string | null,"ref_id"?: string,"title"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alerts_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attachments": {
                   Row: {
                     "created_at": string,"created_by": string,"file_name": string,"id": string,"mime_type": string,"size_bytes": number,"storage_path": string,"transaction_id": string,"workspace_id": string
                   }
@@ -44,6 +64,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"budgets": {
+                  Row: {
+                    "alert_threshold_pct": number,"amount_minor": number,"category_id": string | null,"created_at": string,"id": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert_threshold_pct"?: number,"amount_minor": number,"category_id"?: string | null,"created_at"?: string,"id"?: string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "alert_threshold_pct"?: number,"amount_minor"?: number,"category_id"?: string | null,"created_at"?: string,"id"?: string,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "budgets_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "budgets_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"categories": {
                   Row: {
@@ -139,16 +185,42 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
-                },"goals": {
+                },"goal_contributions": {
                   Row: {
-                    "contribution_frequency": string | null,"created_at": string,"currency": string,"id": string,"linked_wallet_id": string | null,"name": string,"status": string,"target_date": string | null,"target_minor": number,"type": string,"updated_at": string,"workspace_id": string
+                    "amount_minor": number,"created_at": string,"created_by": string,"goal_id": string,"id": string,"note": string | null,"occurred_on": string,"workspace_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "contribution_frequency"?: string | null,"created_at"?: string,"currency": string,"id"?: string,"linked_wallet_id"?: string | null,"name": string,"status"?: string,"target_date"?: string | null,"target_minor": number,"type": string,"updated_at"?: string,"workspace_id": string
+                    "amount_minor": number,"created_at"?: string,"created_by"?: string,"goal_id": string,"id"?: string,"note"?: string | null,"occurred_on": string,"workspace_id": string
                   }
                   Update: {
-                    "contribution_frequency"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"linked_wallet_id"?: string | null,"name"?: string,"status"?: string,"target_date"?: string | null,"target_minor"?: number,"type"?: string,"updated_at"?: string,"workspace_id"?: string
+                    "amount_minor"?: number,"created_at"?: string,"created_by"?: string,"goal_id"?: string,"id"?: string,"note"?: string | null,"occurred_on"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "goal_contributions_goal_id_fkey"
+      columns: ["goal_id"]
+isOneToOne: false
+      referencedRelation: "goals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "goal_contributions_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"goals": {
+                  Row: {
+                    "achieved_at": string | null,"contribution_frequency": string | null,"created_at": string,"currency": string,"id": string,"linked_wallet_id": string | null,"name": string,"starting_minor": number,"status": string,"target_date": string | null,"target_minor": number,"type": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "achieved_at"?: string | null,"contribution_frequency"?: string | null,"created_at"?: string,"currency": string,"id"?: string,"linked_wallet_id"?: string | null,"name": string,"starting_minor"?: number,"status"?: string,"target_date"?: string | null,"target_minor": number,"type": string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "achieved_at"?: string | null,"contribution_frequency"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"linked_wallet_id"?: string | null,"name"?: string,"starting_minor"?: number,"status"?: string,"target_date"?: string | null,"target_minor"?: number,"type"?: string,"updated_at"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {

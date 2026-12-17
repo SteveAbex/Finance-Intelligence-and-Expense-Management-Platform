@@ -7,13 +7,13 @@ import { cx } from "@/components/ui";
 const LINKS = [
   { href: "/home", label: "Home" },
   { href: "/transactions", label: "Transactions" },
-  { href: "/settings/wallets", label: "Accounts" },
-  { href: "/settings/categories", label: "Categories" },
+  { href: "/budgets", label: "Budgets" },
+  { href: "/goals", label: "Goals" },
   { href: "/settings/profile", label: "Settings" },
 ];
 
 function isActive(pathname: string, href: string) {
-  if (href === "/settings/profile") return pathname.startsWith("/settings") && !LINKS.some((x) => x.href !== href && pathname === x.href);
+  if (href === "/settings/profile") return pathname.startsWith("/settings");
   if (href === "/transactions") return pathname === href || pathname.startsWith("/transactions/");
   return pathname === href;
 }

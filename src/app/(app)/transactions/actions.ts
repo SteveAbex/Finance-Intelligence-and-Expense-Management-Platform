@@ -7,6 +7,7 @@ import { echo, type ActionState } from "@/lib/action-state";
 import { requireProfile } from "@/lib/auth/dal";
 import { nextOccurrence, parseRecurrence } from "@/lib/domain/recurrence";
 import { buildTransaction } from "@/lib/domain/transactions";
+import { refreshBudgetAlerts } from "@/lib/ledger/budgets";
 import { loadLedger, rateLookup, setTransactionTags } from "@/lib/ledger/server";
 import { isRealDate } from "@/lib/validation";
 
@@ -82,6 +83,7 @@ export async function saveTransactionAction(_prev: ActionState, formData: FormDa
     if (error) return { error: dbMessage(error), values };
     if (!data?.length) return { error: "Transaction not found." };
     await setTransactionTags(supabase, workspace.id, editingId.data, tags);
+    await refreshBudgetAlerts();
     revalidatePath("/transactions");
     revalidatePath("/home");
     redirect("/transactions?notice=saved");
@@ -130,6 +132,7 @@ export async function saveTransactionAction(_prev: ActionState, formData: FormDa
     return { error: dbMessage(error), values };
   }
   await setTransactionTags(supabase, workspace.id, created.id, tags);
+  await refreshBudgetAlerts();
   revalidatePath("/transactions");
   revalidatePath("/home");
   if (formData.get("addAnother") === "1") redirect(`/transactions/new?notice=added&kind=${row.kind}`);
@@ -141,6 +144,7 @@ export async function deleteTransactionAction(formData: FormData) {
   const id = idSchema.safeParse(formData.get("id"));
   if (!id.success) redirect("/transactions");
   await supabase.from("transactions").update({ deleted_at: new Date().toISOString() }).eq("id", id.data).is("deleted_at", null);
+  await refreshBudgetAlerts();
   revalidatePath("/transactions");
   revalidatePath("/home");
   redirect(`/transactions?deleted=${id.data}`);
@@ -151,6 +155,7 @@ export async function restoreTransactionAction(formData: FormData) {
   const id = idSchema.safeParse(formData.get("id"));
   if (!id.success) redirect("/transactions");
   await supabase.from("transactions").update({ deleted_at: null }).eq("id", id.data);
+  await refreshBudgetAlerts();
   revalidatePath("/transactions");
   revalidatePath("/home");
   redirect("/transactions?notice=restored");

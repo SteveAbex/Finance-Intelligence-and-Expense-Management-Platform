@@ -35,6 +35,7 @@ export function LiveRefresh({ workspaceId }: { workspaceId: string }) {
         .channel(`ledger:${workspaceId}`)
         .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: `workspace_id=eq.${workspaceId}` }, refresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "wallets", filter: `workspace_id=eq.${workspaceId}` }, refresh)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "alerts", filter: `workspace_id=eq.${workspaceId}` }, refresh)
         .subscribe((s) => setStatus(s === "SUBSCRIBED" ? "live" : s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED" ? "offline" : "connecting"));
     });
     const onVisible = () => {

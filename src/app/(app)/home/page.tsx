@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Alert, Card, cx } from "@/components/ui";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { loadGoals, refreshBudgetAlerts, syncGoalAchievements } from "@/lib/ledger/budgets";
 import { loadDashboard } from "@/lib/ledger/dashboard";
 import { loadLedger } from "@/lib/ledger/server";
 import { formatMinor, type CurrencyInfo } from "@/lib/money";
-import { GOAL_TYPES, WALLET_TYPES } from "@/lib/reference";
+import { WALLET_TYPES } from "@/lib/reference";
+import { dismissAlertAction } from "./actions";
 import { pct } from "@/lib/domain/dashboard";
 import { BarList, CategoryDonut, IncomeExpenseChart, SavingsGrowthChart, TrendChart } from "./charts";
 import { LiveRefresh } from "./live";
@@ -49,22 +52,25 @@ export default async function DashboardPage({ searchParams }: PageProps<"/home">
   const { profile, supabase, workspace, today } = await loadLedger();
   // Post any recurring transactions that have fallen due before computing figures.
   await supabase.rpc("run_due_recurring", { as_of: today });
+  await refreshBudgetAlerts();
+  const goals = await loadGoals();
+  await syncGoalAchievements(goals);
+  const activeGoals = goals.filter((g) => g.status === "active" || g.status === "achieved").slice(0, 4);
   const d = await loadDashboard({ period: param(sp, "period"), from: param(sp, "from"), to: param(sp, "to"), wallet: param(sp, "wallet") });
   const cur: CurrencyInfo = d.base;
   const money = (m: number) => formatMinor(m, cur);
   const notice = NOTICES[param(sp, "notice") ?? ""];
   const first = profile.full_name.split(" ")[0];
 
-  const [{ data: wallets }, { data: balances }, { data: goals }, { data: recent }] = await Promise.all([
+  const [{ data: wallets }, { data: balances }, { data: alerts }, { data: recent }] = await Promise.all([
     supabase.from("wallets").select("id, name, type, currency").eq("workspace_id", workspace.id).is("archived_at", null).order("created_at"),
     supabase.from("wallet_balances").select("wallet_id, balance_minor").eq("workspace_id", workspace.id),
-    supabase.from("goals").select("id, name, type, target_minor, currency, target_date").eq("workspace_id", workspace.id).eq("status", "active").order("created_at"),
+    supabase.from("alerts").select("id, kind, title, body, created_at").eq("workspace_id", workspace.id).is("read_at", null).order("created_at", { ascending: false }).limit(5),
     supabase.from("transactions").select("id, kind, occurred_on, description, original_amount_minor, original_currency").eq("workspace_id", workspace.id).is("deleted_at", null).order("occurred_on", { ascending: false }).order("created_at", { ascending: false }).limit(5),
   ]);
   const curMap = new Map(d.currencies.map((c) => [c.code, c]));
   const balanceOf = new Map((balances ?? []).map((b) => [b.wallet_id, Number(b.balance_minor ?? 0)]));
   const typeLabel = new Map<string, string>(WALLET_TYPES.map((t) => [t.value, t.label]));
-  const goalLabel = new Map<string, string>(GOAL_TYPES.map((t) => [t.value, t.label]));
   const t = d.current;
 
   return (
@@ -82,6 +88,35 @@ export default async function DashboardPage({ searchParams }: PageProps<"/home">
         </Suspense>
       </div>
       {notice && <div className="mb-6"><Alert tone="success">{notice}</Alert></div>}
+      {alerts && alerts.length > 0 && (
+        <section aria-labelledby="alerts-h" className="mb-6 rounded-xl border border-border bg-surface p-4">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 id="alerts-h" className="font-semibold">Alerts</h2>
+            {alerts.length > 1 && (
+              <form action={dismissAlertAction}><input type="hidden" name="id" value="all" />
+                <SubmitButton variant="ghost" className="min-h-9 px-2 text-xs" pendingText="…">Dismiss all</SubmitButton></form>
+            )}
+          </div>
+          <ul className="divide-y divide-border">
+            {alerts.map((a) => (
+              <li key={a.id} className="flex items-start justify-between gap-3 py-2" data-testid="alert">
+                <div className="flex gap-2">
+                  <span aria-hidden className={cx("mt-0.5 font-bold", a.kind === "budget_exceeded" ? "text-danger" : a.kind === "goal_achieved" ? "text-success" : "text-[var(--series-4)]")}>
+                    {a.kind === "goal_achieved" ? "✓" : "!"}
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium">{a.title}</p>
+                    <p className="text-xs text-muted">{a.body}</p>
+                  </div>
+                </div>
+                <form action={dismissAlertAction}><input type="hidden" name="id" value={a.id} />
+                  <SubmitButton variant="ghost" className="min-h-9 px-2 text-xs" pendingText="…" aria-label={`Dismiss: ${a.title}`}>Dismiss</SubmitButton></form>
+              </li>
+            ))}
+          </ul>
+          <Link href="/budgets" className="mt-1 inline-block text-xs font-medium text-accent hover:underline">View budgets</Link>
+        </section>
+      )}
       {!d.hasData && (
         <div className="mb-6">
           <Alert tone="info">
@@ -115,7 +150,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/home">
               <span className="text-xs text-muted">{money(d.budget.used)} of {money(d.budget.amount)}{d.budget.prorated ? " (prorated)" : ""}</span>
             </>
           ) : (
-            <Link href="/settings/profile" className="text-xs text-accent underline">Set a monthly budget</Link>
+            <Link href="/budgets" className="text-xs text-accent underline">Set a monthly budget</Link>
           )}
         </Stat>
       </section>
@@ -189,24 +224,31 @@ export default async function DashboardPage({ searchParams }: PageProps<"/home">
         </Card>
 
         <Card aria-labelledby="goals-h">
-          <h2 id="goals-h" className="mb-3 font-semibold">Goals</h2>
-          {goals && goals.length > 0 ? (
-            <ul className="divide-y divide-border">
-              {goals.map((g) => {
-                const c = curMap.get(g.currency);
-                return (
-                  <li key={g.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <div>
-                      <p className="text-sm font-medium">{g.name}</p>
-                      <p className="text-xs text-muted">{goalLabel.get(g.type)}{g.target_date ? ` · by ${new Date(g.target_date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}` : ""}</p>
-                    </div>
-                    <p className="tabular text-sm font-semibold">{c ? formatMinor(g.target_minor, c) : g.target_minor}</p>
-                  </li>
-                );
-              })}
+          <div className="mb-3 flex items-center justify-between">
+            <h2 id="goals-h" className="font-semibold">Goals</h2>
+            <Link href="/goals" className="text-sm font-medium text-accent hover:underline">Manage</Link>
+          </div>
+          {activeGoals.length > 0 ? (
+            <ul className="flex flex-col gap-4">
+              {activeGoals.map((g) => (
+                <li key={g.id}>
+                  <div className="flex items-baseline justify-between gap-2 text-sm">
+                    <span className="font-medium">{g.name}</span>
+                    <span className="tabular text-muted">{formatMinor(g.progress.current, g.cur)} of {formatMinor(Number(g.target_minor), g.cur)}</span>
+                  </div>
+                  <div className="mt-1.5 h-2 rounded-full bg-surface-2" aria-hidden>
+                    <div className={cx("h-full rounded-full", g.progress.achieved ? "bg-success" : "bg-accent")} style={{ width: `${g.progress.progress * 100}%` }} />
+                  </div>
+                  <p className="mt-1 text-xs text-muted">
+                    {pct(g.progress.progress)}
+                    {g.progress.achieved ? " · reached" : g.progress.recommended !== null ? ` · ${formatMinor(g.progress.recommended, g.cur)} ${g.progress.frequency === "weekly" ? "a week" : "a month"} to finish on time` : ""}
+                    {g.progress.onTrack === false && !g.progress.achieved ? " · behind" : ""}
+                  </p>
+                </li>
+              ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted">No goals yet. Goal tracking arrives with budgets.</p>
+            <p className="text-sm text-muted">No goals yet. <Link className="text-accent underline" href="/goals">Add a goal</Link>.</p>
           )}
         </Card>
       </div>
