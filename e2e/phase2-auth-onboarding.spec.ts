@@ -294,6 +294,8 @@ test("forgot password resets via email link", async ({ page }) => {
   await expect(page).toHaveURL(/\/home\?notice=password-updated/);
 
   await page.getByRole("button", { name: "Sign out" }).click();
+  // Sign-out first clears this device's offline data, then posts the form.
+  await expect(page.getByText("You have been signed out.")).toBeVisible();
   await signIn(page, email, password);
   await expect(page.getByText("Email or password is incorrect.")).toBeVisible();
 });

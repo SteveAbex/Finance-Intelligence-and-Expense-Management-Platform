@@ -1,3 +1,4 @@
+import { SignOutButton } from "@/components/offline/sign-out-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted">{ROLE_LABEL[staff.role]}</span>
           <div className="ml-auto flex items-center gap-1">
             <Link href="/home" className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text">Back to app</Link>
-            <form action="/auth/sign-out" method="post"><button className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text">Sign out</button></form>
+            <SignOutButton formClassName="" />
           </div>
         </div>
         {staff.mfaOk && <div className="mx-auto w-full max-w-6xl px-4 pb-2"><AdminNav links={[...links]} /></div>}

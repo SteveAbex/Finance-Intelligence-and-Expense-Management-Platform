@@ -26,6 +26,8 @@ export const LIMITS = {
   accountDelete: { limit: 5, windowSeconds: 3600 },
   advisoryShare: { limit: 10, windowSeconds: 3600 },
   adminWrite: { limit: 60, windowSeconds: 3600 },
+  // Entries recorded offline, sent one by one when the connection returns.
+  offlineSync: { limit: 500, windowSeconds: 3600 },
 } as const;
 export type Bucket = keyof typeof LIMITS;
 

@@ -1,3 +1,4 @@
+import { SignOutButton } from "@/components/offline/sign-out-button";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui";
@@ -19,9 +20,7 @@ export default async function MfaPage({ searchParams }: PageProps<"/mfa">) {
       <h1 className="text-xl font-semibold">Two-step verification</h1>
       <p className="mb-6 mt-1 text-sm text-muted">Enter the code from your authenticator app.</p>
       <MfaForm next={typeof next === "string" ? next : undefined} />
-      <form action="/auth/sign-out" method="post" className="mt-4 text-center">
-        <button className="text-sm font-medium text-muted hover:text-text">Sign out</button>
-      </form>
+      <SignOutButton formClassName="mt-4 text-center" className="text-sm font-medium text-muted hover:text-text" />
     </Card>
   );
 }

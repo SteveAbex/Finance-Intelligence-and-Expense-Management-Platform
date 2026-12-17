@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { publicEnv } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/", "/sign-in", "/sign-up", "/forgot-password", "/check-email", "/auth/confirm", "/privacy", "/terms"];
+const PUBLIC_PATHS = ["/", "/offline", "/sign-in", "/sign-up", "/forgot-password", "/check-email", "/auth/confirm", "/privacy", "/terms"];
 
 function isPublic(pathname: string) {
   // Scheduled jobs authenticate with their own secret; the service worker must load signed out.
@@ -54,7 +54,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   // MFA step-up: a user with a verified factor whose session is still aal1 must verify first.
-  if (pathname !== "/mfa" && pathname !== "/auth/sign-out") {
+  if (pathname !== "/mfa" && pathname !== "/auth/sign-out" && pathname !== "/offline") {
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
       return redirectTo("/mfa", true);

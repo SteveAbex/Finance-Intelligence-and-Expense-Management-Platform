@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
+import { ServiceWorkerRegister } from "@/components/offline/sw-register";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Finance Intelligence", template: "%s · Finance Intelligence" },
   description: "Understand where your money goes, find leakages and reach your financial goals.",
+  applicationName: "Finance Intelligence",
+  appleWebApp: { capable: true, title: "Finance", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -26,6 +30,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

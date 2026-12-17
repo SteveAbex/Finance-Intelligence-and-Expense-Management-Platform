@@ -26,10 +26,10 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, ...chrome } },
-    { name: "laptop", testMatch: /responsive/, use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 720 }, ...chrome } },
-    { name: "tablet", testMatch: /responsive/, use: { ...devices["Galaxy Tab S9"], ...chrome } },
-    { name: "android-phone", testMatch: /responsive/, use: { ...devices["Pixel 7"], ...chrome } },
+    { name: "laptop", testMatch: /responsive|phase10/, use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 720 }, ...chrome } },
+    { name: "tablet", testMatch: /responsive|phase10/, use: { ...devices["Galaxy Tab S9"], ...chrome } },
+    { name: "android-phone", testMatch: /responsive|phase10/, use: { ...devices["Pixel 7"], ...chrome } },
     // iPhone-sized viewport rendered by Chromium (WebKit is not available in this environment).
-    { name: "iphone-viewport", testMatch: /responsive/, use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, userAgent: devices["iPhone 15"].userAgent, ...chrome } },
+    { name: "iphone-viewport", testMatch: /responsive|phase10/, use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, userAgent: devices["iPhone 15"].userAgent, ...chrome } },
   ],
 });
