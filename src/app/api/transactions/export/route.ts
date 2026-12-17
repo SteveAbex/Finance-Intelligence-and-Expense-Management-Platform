@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { minorToDecimal, sanitizeCell, toCsv } from "@/lib/domain/export";
 import { TRANSACTION_KINDS } from "@/lib/domain/transactions";
+import { allow } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { isRealDate } from "@/lib/validation";
 
@@ -21,6 +22,7 @@ export async function GET(req: NextRequest) {
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
   if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+  if (!(await allow("exportTransactions", userId))) return new NextResponse("Too many exports. Try again later.", { status: 429, headers: { "Retry-After": "3600" } });
   const { data: ws } = await supabase.from("workspaces").select("id").eq("created_by", userId).eq("kind", "personal").maybeSingle();
   if (!ws) return new NextResponse("Not found", { status: 404 });
 

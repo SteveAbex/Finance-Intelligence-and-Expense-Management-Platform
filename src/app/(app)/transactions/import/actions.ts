@@ -1,5 +1,6 @@
 "use server";
 
+import { allow, TOO_MANY } from "@/lib/security/rate-limit";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -17,6 +18,7 @@ export type ImportState = {
 export async function importTransactionsAction(_prev: ImportState, formData: FormData): Promise<ImportState> {
   const ledger = await loadLedger();
   const { supabase, workspace } = ledger;
+  if (!(await allow("import", ledger.user.id))) return { error: TOO_MANY };
   let raw: unknown;
   try {
     raw = JSON.parse(String(formData.get("payload") ?? ""));

@@ -4,13 +4,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { requireProfile } from "@/lib/auth/dal";
+import { allow, TOO_MANY } from "@/lib/security/rate-limit";
 
 const PURPOSES = ["budgeting", "savings", "debt", "general_review"];
 const SCOPES = ["report", "report_and_transactions"];
 const DAYS = [7, 14, 30];
 
 export async function shareReviewAction(_: ActionState, formData: FormData): Promise<ActionState> {
-  const { supabase } = await requireProfile();
+  const { supabase, user } = await requireProfile();
+  if (!(await allow("advisoryShare", user.id))) return { error: TOO_MANY };
   const purpose = String(formData.get("purpose") ?? "");
   const scope = String(formData.get("scope") ?? "");
   const days = Number(formData.get("days"));

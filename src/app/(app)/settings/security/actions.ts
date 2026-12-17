@@ -1,5 +1,6 @@
 "use server";
 
+import { allow, TOO_MANY } from "@/lib/security/rate-limit";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireProfile } from "@/lib/auth/dal";
@@ -56,6 +57,7 @@ const changePasswordSchema = z.object({ current: z.string().min(1, "Enter your c
 
 export async function changePasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase, user } = await requireProfile();
+  if (!(await allow("passwordChange", user.id))) return { error: TOO_MANY };
   const parsed = changePasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const { error: reauth } = await supabase.auth.signInWithPassword({ email: user.email, password: parsed.data.current });

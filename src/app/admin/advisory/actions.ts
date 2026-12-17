@@ -3,11 +3,14 @@
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/lib/action-state";
 import { getStaff } from "@/lib/auth/staff";
+import { requireUser } from "@/lib/auth/dal";
+import { allow, TOO_MANY } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export async function addAdvisorNoteAction(_: ActionState, formData: FormData): Promise<ActionState> {
   const staff = await getStaff();
   if (!staff?.mfaOk) return { error: "Not permitted." };
+  if (!(await allow("adminWrite", (await requireUser()).id))) return { error: TOO_MANY };
   const grant = String(formData.get("grant") ?? "");
   const body = String(formData.get("body") ?? "").trim();
   if (!/^[0-9a-f-]{36}$/i.test(grant)) return { error: "Unknown review." };

@@ -6,6 +6,7 @@ import { requireProfile } from "@/lib/auth/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CONSENT_VERSION } from "@/lib/reference";
 import type { ActionState } from "@/lib/action-state";
+import { allow, TOO_MANY } from "@/lib/security/rate-limit";
 
 const OPTIONAL = ["ai_insights", "aggregate_analytics", "marketing_email"] as const;
 
@@ -26,6 +27,7 @@ export async function saveConsentsAction(_prev: ActionState, formData: FormData)
 
 export async function deleteAccountAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase, user } = await requireProfile();
+  if (!(await allow("accountDelete", user.id))) return { error: TOO_MANY };
   const confirmEmail = String(formData.get("confirmEmail") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   if (confirmEmail !== user.email.toLowerCase()) return { fieldErrors: { confirmEmail: ["Type your email exactly to confirm"] } };

@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/lib/action-state";
 import { getStaff } from "@/lib/auth/staff";
+import { requireUser } from "@/lib/auth/dal";
+import { allow, TOO_MANY } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 const ROLES = ["support_advisor", "platform_admin", "super_admin", "none"];
@@ -10,6 +12,7 @@ const ROLES = ["support_advisor", "platform_admin", "super_admin", "none"];
 export async function setStaffRoleAction(_: ActionState, formData: FormData): Promise<ActionState> {
   const staff = await getStaff();
   if (staff?.role !== "super_admin" || !staff.mfaOk) return { error: "Not permitted." };
+  if (!(await allow("adminWrite", (await requireUser()).id))) return { error: TOO_MANY };
   const email = String(formData.get("email") ?? "").trim();
   const role = String(formData.get("role") ?? "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { error: "Enter a valid email address.", values: { email, role } };

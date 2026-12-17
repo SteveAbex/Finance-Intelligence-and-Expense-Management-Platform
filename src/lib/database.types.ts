@@ -736,6 +736,9 @@ isOneToOne: false
               "amount_minor": number,"category": string,"currency": string,"description": string,"kind": string,"occurred_on": string
             }[]
                            },
+"check_rate_limit":
+{ Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
+                           },
 "complete_onboarding":
 { Args: { "payload": Json }; Returns: undefined
                            },
@@ -761,6 +764,9 @@ isOneToOne: false
               "mfa_ok": boolean,"role": string
             }[]
                            },
+"rate_limit_hits":
+{ Args: { "p_key": string,"p_window_seconds": number }; Returns: number
+                           },
 "record_activity":
 { Args: { "p_area": string }; Returns: undefined
                            },
@@ -769,6 +775,9 @@ isOneToOne: false
                            },
 "run_due_recurring":
 { Args: { "as_of": string }; Returns: number
+                           },
+"run_retention":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "wallet_daily_flows":
 { Args: { "p_after": string,"p_workspace": string }; Returns: {

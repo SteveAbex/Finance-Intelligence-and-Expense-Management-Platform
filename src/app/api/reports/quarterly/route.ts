@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { loadQuarterlyAssessment } from "@/lib/ledger/reports";
 import { PRODUCT_NAME } from "@/lib/notify/channels";
 import { quarterlyPdf, quarterlyXlsx } from "@/lib/reports/quarterly-files";
+import { allow } from "@/lib/security/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 const fmtDate = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -11,6 +12,7 @@ export async function GET(req: NextRequest) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims?.sub) return new NextResponse("Unauthorized", { status: 401 });
+  if (!(await allow("reportDownload", data.claims.sub))) return new NextResponse("Too many downloads. Try again later.", { status: 429, headers: { "Retry-After": "3600" } });
   const q = req.nextUrl.searchParams.get("q") ?? undefined;
   if (q !== undefined && !/^(?:FY)?\d{4}-Q[1-4]$/.test(q)) return new NextResponse("Invalid quarter", { status: 400 });
   const format = req.nextUrl.searchParams.get("format") === "xlsx" ? "xlsx" : "pdf";

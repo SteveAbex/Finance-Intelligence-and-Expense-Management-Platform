@@ -5,13 +5,15 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { ActionState } from "@/lib/action-state";
 import { requireProfile } from "@/lib/auth/dal";
+import { allow, TOO_MANY } from "@/lib/security/rate-limit";
 import { MAX_RECEIPT_BYTES, RECEIPT_TYPES, safeFileName, sniffReceiptType } from "@/lib/files";
 
 const MAX_PER_TRANSACTION = 5;
 const idSchema = z.string().uuid();
 
 export async function uploadReceiptAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const { supabase, workspace } = await requireProfile();
+  const { supabase, workspace, user } = await requireProfile();
+  if (!(await allow("receiptUpload", user.id))) return { error: TOO_MANY };
   const txnId = idSchema.safeParse(formData.get("transactionId"));
   if (!txnId.success) return { error: "Transaction not found." };
   const file = formData.get("file");

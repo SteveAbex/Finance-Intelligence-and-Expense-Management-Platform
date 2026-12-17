@@ -32,6 +32,8 @@ export async function GET(req: NextRequest) {
   // Post recurring transactions due up to yesterday (UTC), so no time zone gets one early. Opening the
   // app posts anything due today in the user's own time zone.
   await admin.rpc("run_due_recurring", { as_of: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10) });
+  // Data retention (old activity, delivery log, errors and rate-limit windows); cheap when nothing is due.
+  if (!one) await admin.rpc("run_retention");
 
   const ids: string[] = [];
   if (one) ids.push(one);
