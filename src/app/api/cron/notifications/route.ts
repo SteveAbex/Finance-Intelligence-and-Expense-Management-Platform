@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { logAppError } from "@/lib/ops/errors";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { runNotificationsForUser, type RunResult } from "@/lib/notify/run";
@@ -49,7 +50,8 @@ export async function GET(req: NextRequest) {
     }
     try {
       results.push(await runNotificationsForUser(admin, id));
-    } catch {
+    } catch (e) {
+      await logAppError("cron", "/api/cron/notifications", e);
       results.push({ userId: id, sent: 0, skipped: 0, failed: 0, inApp: 0, error: "run_failed" });
     }
   }

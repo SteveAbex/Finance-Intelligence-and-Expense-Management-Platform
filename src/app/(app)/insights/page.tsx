@@ -10,6 +10,8 @@ import { InsightCard } from "./insight-card";
 
 export const metadata: Metadata = { title: "Insights" };
 
+const SUPPORT_CODES = new Set(["savings_decline", "rising_obligations", "excess_discretionary", "category_overspend", "budget_exceeded", "lifestyle_inflation"]);
+
 const GROUPS: { key: Confidence; description: string }[] = [
   { key: "confirmed", description: "Clear from your own numbers." },
   { key: "needs_confirmation", description: "Only you can tell whether these are right. Confirm or dismiss them." },
@@ -25,6 +27,8 @@ export default async function InsightsPage() {
   const base = currencies.find((c) => c.code === baseCurrency)!;
   const atStake = insights.reduce((a, i) => a + i.impact_minor, 0);
   const consented = (consents ?? []).some((c) => c.granted);
+  // Two or more open warning findings: offer a free review. Nothing is shared unless the user chooses to.
+  const warnings = new Set(insights.filter((i) => SUPPORT_CODES.has(i.code) && i.status !== "dismissed").map((i) => i.code));
 
   return (
     <>
@@ -40,6 +44,13 @@ export default async function InsightsPage() {
         </section>
       ) : (
         <>
+          {warnings.size >= 2 && (
+            <aside className="mb-6 rounded-xl border border-border bg-surface-2 p-4 text-sm" data-testid="support-offer">
+              <p className="font-semibold">Would a free review help?</p>
+              <p className="mt-1 text-muted">You can ask a support advisor to look at a summary of your finances and suggest next steps. You choose what to share and for how long.</p>
+              <Link href="/settings/advisory" className="mt-2 inline-block font-medium text-accent hover:underline">Ask for a review</Link>
+            </aside>
+          )}
           <p className="mb-6 text-sm" data-testid="insights-summary">
             <span className="font-semibold">{insights.length} {insights.length === 1 ? "insight" : "insights"}</span>
             <span className="text-muted"> · about {formatMinor(atStake, base)} a month at stake (an estimate)</span>

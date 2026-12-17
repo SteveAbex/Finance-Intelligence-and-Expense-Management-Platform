@@ -3,27 +3,49 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "graphql_public": {
+  "public": {
           Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
-          Tables: {
-            "alerts": {
+            "advisory_grants": {
+                  Row: {
+                    "expires_at": string,"granted_at": string,"id": string,"message": string | null,"purpose": string,"revoked_at": string | null,"scope": string,"user_id": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expires_at": string,"granted_at"?: string,"id"?: string,"message"?: string | null,"purpose": string,"revoked_at"?: string | null,"scope": string,"user_id": string,"workspace_id": string
+                  }
+                  Update: {
+                    "expires_at"?: string,"granted_at"?: string,"id"?: string,"message"?: string | null,"purpose"?: string,"revoked_at"?: string | null,"scope"?: string,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "advisory_grants_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"advisory_notes": {
+                  Row: {
+                    "author_id": string | null,"body": string,"created_at": string,"grant_id": string,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"created_at"?: string,"grant_id": string,"id"?: string,"user_id": string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"created_at"?: string,"grant_id"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "advisory_notes_grant_id_fkey"
+      columns: ["grant_id"]
+isOneToOne: false
+      referencedRelation: "advisory_grants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"alerts": {
                   Row: {
                     "body": string,"created_at": string,"id": string,"kind": string,"period_key": string,"read_at": string | null,"ref_id": string,"title": string,"workspace_id": string
                   }
@@ -42,6 +64,20 @@ isOneToOne: false
       referencedRelation: "workspaces"
       referencedColumns: ["id"]
     }
+                  ]
+                },"app_errors": {
+                  Row: {
+                    "digest": string | null,"error_name": string | null,"id": number,"occurred_at": string,"route": string | null,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "digest"?: string | null,"error_name"?: string | null,"id"?: never,"occurred_at"?: string,"route"?: string | null,"source": string
+                  }
+                  Update: {
+                    "digest"?: string | null,"error_name"?: string | null,"id"?: never,"occurred_at"?: string,"route"?: string | null,"source"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"attachments": {
                   Row: {
@@ -549,6 +585,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"user_activity": {
+                  Row: {
+                    "area": string,"day": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area": string,"day": string,"user_id": string
+                  }
+                  Update: {
+                    "area"?: string,"day"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"wallets": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"currency": string,"external_ref": string | null,"id": string,"institution": string | null,"interest_rate_pct": number | null,"monthly_repayment_minor": number | null,"name": string,"opening_balance_minor": number,"opening_date": string,"type": string,"updated_at": string,"workspace_id": string
@@ -649,8 +699,48 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "complete_onboarding":
+            "admin_audit_log":
+{ Args: { "p_before"?: number,"p_limit"?: number,"p_prefix"?: string }; Returns: {
+              "action": string,"actor": string,"actor_role": string,"details": Json,"id": number,"occurred_at": string,"target": string
+            }[]
+                           },
+"admin_behaviour":
+{ Args: { "p_country"?: string,"p_currency"?: string,"p_from": string,"p_segment"?: string,"p_to": string,"p_wallet_type"?: string }; Returns: Json
+                           },
+"admin_list_staff":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "email": string,"full_name": string,"granted_at": string,"role": string,"user_id": string
+            }[]
+                           },
+"admin_platform_overview":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"admin_set_staff_role":
+{ Args: { "p_email": string,"p_role": string }; Returns: undefined
+                           },
+"advisor_add_note":
+{ Args: { "p_body": string,"p_grant": string }; Returns: string
+                           },
+"advisor_list_grants":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "expires_at": string,"full_name": string,"granted_at": string,"id": string,"message": string,"purpose": string,"scope": string
+            }[]
+                           },
+"advisor_open_grant":
+{ Args: { "p_grant": string }; Returns: {
+              "expires_at": string,"full_name": string,"purpose": string,"scope": string,"user_id": string,"workspace_id": string
+            }[]
+                           },
+"advisor_transactions":
+{ Args: { "p_from": string,"p_grant": string,"p_to": string }; Returns: {
+              "amount_minor": number,"category": string,"currency": string,"description": string,"kind": string,"occurred_on": string
+            }[]
+                           },
+"complete_onboarding":
 { Args: { "payload": Json }; Returns: undefined
+                           },
+"grant_advisory_access":
+{ Args: { "p_days": number,"p_message"?: string,"p_purpose": string,"p_scope": string }; Returns: string
                            },
 "insight_fingerprint":
 { Args: { "p_today": string,"p_workspace": string }; Returns: string
@@ -665,6 +755,17 @@ isOneToOne: false
                            },
 "log_user_event":
 { Args: { "details"?: Json,"event": string }; Returns: undefined
+                           },
+"my_staff_role":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "mfa_ok": boolean,"role": string
+            }[]
+                           },
+"record_activity":
+{ Args: { "p_area": string }; Returns: undefined
+                           },
+"revoke_advisory_access":
+{ Args: { "p_grant": string }; Returns: undefined
                            },
 "run_due_recurring":
 { Args: { "as_of": string }; Returns: number
@@ -790,11 +891,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
+  "public": {
           Enums: {
             
           }

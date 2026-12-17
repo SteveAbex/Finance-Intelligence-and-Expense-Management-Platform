@@ -67,6 +67,7 @@ const SETTINGS = [
   { href: "/settings/notifications", label: "Notifications" },
   { href: "/settings/security", label: "Security" },
   { href: "/settings/privacy", label: "Privacy and data" },
+  { href: "/settings/advisory", label: "Financial review" },
 ];
 
 export function SettingsNav() {
