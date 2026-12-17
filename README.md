@@ -2,7 +2,14 @@
 
 AI-powered personal finance intelligence and expense management platform. Multi-tenant PWA built with Next.js, TypeScript, Tailwind CSS and Supabase.
 
-Design: see the Phase 1 design doc (requirements, data model, architecture). QA reports per phase live in `docs/qa/`.
+Design: see the Phase 1 design doc (requirements, data model, architecture).
+
+Documentation:
+- [Deployment guide](docs/deployment.md)
+- [API documentation](docs/api.md)
+- [User guide](docs/user-guide.md)
+- [Administrator guide](docs/admin-guide.md)
+- [Final QA and security verification report](docs/qa/final-report.md); per-phase reports in `docs/qa/`
 
 ## Run locally
 
@@ -24,9 +31,6 @@ npx supabase test db          # database and RLS tests (pgTAP)
 npm run build && npm run e2e  # end-to-end (Playwright; set CHROME_PATH if Chrome is elsewhere)
 ```
 
-## Deploying (when accounts exist)
+## Deploying
 
-1. Create a Supabase project, run `npx supabase link` and `npx supabase db push`.
-2. In Supabase Auth settings: enable email confirmations, TOTP MFA, set Site URL, and paste the templates from `supabase/templates/`.
-3. Configure SMTP with the email provider (Resend).
-4. In Vercel, import the repository and set the variables from `.env.example`.
+See [docs/deployment.md](docs/deployment.md).

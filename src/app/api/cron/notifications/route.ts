@@ -4,6 +4,20 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { runNotificationsForUser, type RunResult } from "@/lib/notify/run";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchDailyRates } from "@/lib/fx/daily";
+
+async function refreshFxRates(admin: ReturnType<typeof createAdminClient>) {
+  if (!process.env.FX_API_KEY) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const { count } = await admin.from("fx_rates").select("rate_date", { count: "exact", head: true }).eq("rate_date", today).eq("source", "openexchangerates");
+  if (count) return;
+  const { data: currencies } = await admin.from("currencies").select("code");
+  const rows = await fetchDailyRates((currencies ?? []).map((c) => c.code));
+  if (!rows?.length) return;
+  // Rates are decimal strings so no precision is lost (the generated type says number).
+  const { error } = await admin.from("fx_rates").upsert(rows.map((r) => ({ ...r, rate: r.rate as unknown as number })), { onConflict: "rate_date,base,quote" });
+  if (error) throw new Error(`Could not store exchange rates: ${error.message}`);
+}
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -34,6 +48,8 @@ export async function GET(req: NextRequest) {
   await admin.rpc("run_due_recurring", { as_of: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10) });
   // Data retention (old activity, delivery log, errors and rate-limit windows); cheap when nothing is due.
   if (!one) await admin.rpc("run_retention");
+  // Daily exchange rates, once a day (skipped when no FX_API_KEY is set).
+  if (!one) await refreshFxRates(admin).catch((e) => logAppError("cron", "/api/cron/notifications#fx", e));
 
   const ids: string[] = [];
   if (one) ids.push(one);
