@@ -5,6 +5,8 @@ import { Alert, Card, cx } from "@/components/ui";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { loadGoals, refreshBudgetAlerts, syncGoalAchievements } from "@/lib/ledger/budgets";
 import { loadDashboard } from "@/lib/ledger/dashboard";
+import { refreshInsights } from "@/lib/ledger/insights";
+import { InsightCard } from "../insights/insight-card";
 import { loadLedger } from "@/lib/ledger/server";
 import { formatMinor, type CurrencyInfo } from "@/lib/money";
 import { WALLET_TYPES } from "@/lib/reference";
@@ -55,6 +57,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/home">
   await refreshBudgetAlerts();
   const goals = await loadGoals();
   await syncGoalAchievements(goals);
+  const insights = await refreshInsights();
   const activeGoals = goals.filter((g) => g.status === "active" || g.status === "achieved").slice(0, 4);
   const d = await loadDashboard({ period: param(sp, "period"), from: param(sp, "from"), to: param(sp, "to"), wallet: param(sp, "wallet") });
   const cur: CurrencyInfo = d.base;
@@ -123,6 +126,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/home">
             No transactions in this view yet. <Link className="font-medium underline" href="/transactions/new">Add a transaction</Link> or <Link className="font-medium underline" href="/transactions/import">import a statement</Link> and the dashboard fills in automatically.
           </Alert>
         </div>
+      )}
+
+      {insights.length > 0 && (
+        <section aria-labelledby="insights-h" className="mb-6">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 id="insights-h" className="font-semibold">Top insights</h2>
+            <Link href="/insights" className="text-sm font-medium text-accent hover:underline">See all {insights.length}</Link>
+          </div>
+          <div className="grid gap-3 lg:grid-cols-3">{insights.slice(0, 3).map((i) => <InsightCard key={i.id} insight={i} compact />)}</div>
+        </section>
       )}
 
       <section aria-label="Financial overview" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">

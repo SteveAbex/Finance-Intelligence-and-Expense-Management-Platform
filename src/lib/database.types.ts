@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "alerts": {
                   Row: {
@@ -263,6 +281,46 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "import_batches_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"insight_runs": {
+                  Row: {
+                    "dedupe_keys": (string)[],"fingerprint": string,"ran_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "dedupe_keys"?: (string)[],"fingerprint": string,"ran_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "dedupe_keys"?: (string)[],"fingerprint"?: string,"ran_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "insight_runs_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: true
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"insights": {
+                  Row: {
+                    "code": string,"confidence": string,"created_at": string,"dedupe_key": string,"facts": NonNullable<Json>,"facts_hash": string,"feedback": string | null,"id": string,"impact_minor": number,"narrative": NonNullable<Json>,"narrative_source": string,"period_key": string,"status": string,"status_changed_at": string | null,"subject_key": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"confidence": string,"created_at"?: string,"dedupe_key": string,"facts": NonNullable<Json>,"facts_hash": string,"feedback"?: string | null,"id"?: string,"impact_minor"?: number,"narrative": NonNullable<Json>,"narrative_source"?: string,"period_key": string,"status"?: string,"status_changed_at"?: string | null,"subject_key": string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "code"?: string,"confidence"?: string,"created_at"?: string,"dedupe_key"?: string,"facts"?: NonNullable<Json>,"facts_hash"?: string,"feedback"?: string | null,"id"?: string,"impact_minor"?: number,"narrative"?: NonNullable<Json>,"narrative_source"?: string,"period_key"?: string,"status"?: string,"status_changed_at"?: string | null,"subject_key"?: string,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "insights_workspace_id_fkey"
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"
@@ -566,6 +624,12 @@ isOneToOne: false
             "complete_onboarding":
 { Args: { "payload": Json }; Returns: undefined
                            },
+"insight_fingerprint":
+{ Args: { "p_today": string,"p_workspace": string }; Returns: string
+                           },
+"insight_rows":
+{ Args: { "p_from": string,"p_to": string,"p_workspace": string }; Returns: Json
+                           },
 "ledger_summary":
 { Args: { "p_from": string,"p_to": string,"p_workspace": string }; Returns: {
               "base_amount_minor": number,"base_interest_minor": number,"category_id": string,"from_wallet_id": string,"is_essential": boolean,"is_fixed": boolean,"kind": string,"occurred_on": string,"payment_method": string,"to_wallet_id": string,"txn_count": number
@@ -698,7 +762,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             
           }
