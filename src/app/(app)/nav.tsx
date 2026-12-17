@@ -12,6 +12,8 @@ const LINKS = [
   { href: "/insights", label: "Insights" },
   { href: "/settings/profile", label: "Settings" },
 ];
+/** Desktop-only extra (on phones, Reports is reached from Insights and the dashboard). */
+const DESKTOP_EXTRA = [{ href: "/reports", label: "Reports" }];
 
 function isActive(pathname: string, href: string) {
   if (href === "/settings/profile") return pathname.startsWith("/settings");
@@ -45,7 +47,7 @@ export function MainNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="hidden gap-1 sm:flex">
-      {LINKS.map((l) => {
+      {[...LINKS.slice(0, 5), ...DESKTOP_EXTRA, ...LINKS.slice(5)].map((l) => {
         const active = isActive(pathname, l.href);
         return (
           <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}

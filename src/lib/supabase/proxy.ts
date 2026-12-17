@@ -5,7 +5,8 @@ import { publicEnv } from "@/lib/env";
 const PUBLIC_PATHS = ["/", "/sign-in", "/sign-up", "/forgot-password", "/check-email", "/auth/confirm", "/privacy", "/terms"];
 
 function isPublic(pathname: string) {
-  return PUBLIC_PATHS.includes(pathname);
+  // Scheduled jobs authenticate with their own secret; the service worker must load signed out.
+  return PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/api/cron/") || pathname === "/sw.js";
 }
 
 /**

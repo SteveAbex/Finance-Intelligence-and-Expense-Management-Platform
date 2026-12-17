@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getCurrencies, requireProfile } from "@/lib/auth/dal";
+import { requireProfile } from "@/lib/auth/dal";
 import type { Database } from "@/lib/database.types";
 import { todayIn } from "@/lib/dates";
 import { addDays, parseRate, type RateLookup } from "@/lib/domain/transactions";
@@ -35,24 +35,39 @@ export function rateLookup(supabase: Client): RateLookup {
   };
 }
 
-/** Everything the transaction forms and actions need, loaded once per request. */
-export const loadLedger = cache(async () => {
-  const ctx = await requireProfile();
-  const { supabase, workspace, profile } = ctx;
+type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+type Workspace = { id: string; name: string; base_currency: string | null };
+
+/**
+ * Accounts, categories and currencies for one user's workspace. Used with the user's session (loadLedger)
+ * or, by scheduled jobs, with the service client: every query below filters by workspace explicitly.
+ */
+export async function buildLedgerContext(supabase: Client, user: { id: string; email?: string }, profile: Profile, workspace: Workspace) {
   const [currencies, wallets, categories] = await Promise.all([
-    getCurrencies(),
+    supabase.from("currencies").select("code, name, symbol, minor_units").order("code"),
     supabase.from("wallets").select("id, name, type, currency, archived_at").eq("workspace_id", workspace.id).order("created_at"),
     supabase.from("categories").select("id, name, applies_to, parent_id, archived_at, is_essential, is_fixed").eq("workspace_id", workspace.id).order("sort_order").order("name"),
   ]);
-  if (wallets.error || categories.error) throw new Error("Could not load your accounts and categories");
+  if (currencies.error || wallets.error || categories.error) throw new Error("Could not load your accounts and categories");
   return {
-    ...ctx,
-    currencies,
+    supabase,
+    user,
+    profile,
+    workspace,
+    currencies: currencies.data,
     wallets: wallets.data,
     categories: categories.data,
     baseCurrency: workspace.base_currency as string,
     today: todayIn(profile.time_zone ?? "Africa/Lagos"),
   };
+}
+
+export type LedgerContext = Awaited<ReturnType<typeof buildLedgerContext>>;
+
+/** Everything the transaction forms and actions need, loaded once per request. */
+export const loadLedger = cache(async (): Promise<LedgerContext> => {
+  const { supabase, user, profile, workspace } = await requireProfile();
+  return buildLedgerContext(supabase, user, profile, workspace);
 });
 
 /** Replaces a transaction's tags, creating tag rows by name as needed. */

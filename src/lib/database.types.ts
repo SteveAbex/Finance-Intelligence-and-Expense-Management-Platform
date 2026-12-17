@@ -341,16 +341,30 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"profiles": {
+                },"notifications": {
                   Row: {
-                    "base_currency": string | null,"budget_method": string | null,"country_code": string | null,"created_at": string,"employment_status": string | null,"full_name": string,"fy_start_month": number,"income_frequency": string | null,"income_sources": (string)[],"locale": string,"monthly_budget_minor": number | null,"onboarded_at": string | null,"report_frequency": string,"savings_target_pct": number | null,"theme": string,"time_zone": string,"updated_at": string,"user_id": string
+                    "channel": string,"created_at": string,"dedupe_key": string,"id": string,"reason": string | null,"status": string,"title": string,"type": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "base_currency"?: string | null,"budget_method"?: string | null,"country_code"?: string | null,"created_at"?: string,"employment_status"?: string | null,"full_name"?: string,"fy_start_month"?: number,"income_frequency"?: string | null,"income_sources"?: (string)[],"locale"?: string,"monthly_budget_minor"?: number | null,"onboarded_at"?: string | null,"report_frequency"?: string,"savings_target_pct"?: number | null,"theme"?: string,"time_zone"?: string,"updated_at"?: string,"user_id": string
+                    "channel": string,"created_at"?: string,"dedupe_key": string,"id"?: string,"reason"?: string | null,"status": string,"title": string,"type": string,"user_id": string
                   }
                   Update: {
-                    "base_currency"?: string | null,"budget_method"?: string | null,"country_code"?: string | null,"created_at"?: string,"employment_status"?: string | null,"full_name"?: string,"fy_start_month"?: number,"income_frequency"?: string | null,"income_sources"?: (string)[],"locale"?: string,"monthly_budget_minor"?: number | null,"onboarded_at"?: string | null,"report_frequency"?: string,"savings_target_pct"?: number | null,"theme"?: string,"time_zone"?: string,"updated_at"?: string,"user_id"?: string
+                    "channel"?: string,"created_at"?: string,"dedupe_key"?: string,"id"?: string,"reason"?: string | null,"status"?: string,"title"?: string,"type"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "base_currency": string | null,"budget_method": string | null,"country_code": string | null,"created_at": string,"discreet_notifications": boolean,"employment_status": string | null,"full_name": string,"fy_start_month": number,"income_frequency": string | null,"income_sources": (string)[],"locale": string,"monthly_budget_minor": number | null,"onboarded_at": string | null,"quiet_hours_end": string,"quiet_hours_start": string,"report_frequency": string,"savings_target_pct": number | null,"theme": string,"time_zone": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "base_currency"?: string | null,"budget_method"?: string | null,"country_code"?: string | null,"created_at"?: string,"discreet_notifications"?: boolean,"employment_status"?: string | null,"full_name"?: string,"fy_start_month"?: number,"income_frequency"?: string | null,"income_sources"?: (string)[],"locale"?: string,"monthly_budget_minor"?: number | null,"onboarded_at"?: string | null,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"report_frequency"?: string,"savings_target_pct"?: number | null,"theme"?: string,"time_zone"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "base_currency"?: string | null,"budget_method"?: string | null,"country_code"?: string | null,"created_at"?: string,"discreet_notifications"?: boolean,"employment_status"?: string | null,"full_name"?: string,"fy_start_month"?: number,"income_frequency"?: string | null,"income_sources"?: (string)[],"locale"?: string,"monthly_budget_minor"?: number | null,"onboarded_at"?: string | null,"quiet_hours_end"?: string,"quiet_hours_start"?: string,"report_frequency"?: string,"savings_target_pct"?: number | null,"theme"?: string,"time_zone"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -360,6 +374,20 @@ isOneToOne: false
       referencedRelation: "currencies"
       referencedColumns: ["code"]
     }
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"last_success_at": string | null,"p256dh": string,"user_agent": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"last_success_at"?: string | null,"p256dh": string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"last_success_at"?: string | null,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"recurring_rules": {
                   Row: {

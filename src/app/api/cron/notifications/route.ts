@@ -1,0 +1,61 @@
+import { timingSafeEqual } from "node:crypto";
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { runNotificationsForUser, type RunResult } from "@/lib/notify/run";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+function authorised(req: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || secret.length < 16) return false;
+  const given = Buffer.from(req.headers.get("authorization") ?? "");
+  const expected = Buffer.from(`Bearer ${secret}`);
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+/**
+ * Scheduled job (every 5 minutes): budget alerts, insights and notification delivery for every onboarded
+ * user. Protected by CRON_SECRET (Vercel Cron sends it as a bearer token). `?user=<uuid>` runs one user.
+ * The response contains counts only, never financial data.
+ */
+export async function GET(req: NextRequest) {
+  if (!authorised(req)) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const admin = createAdminClient();
+  const one = req.nextUrl.searchParams.get("user");
+  if (one !== null && !z.string().uuid().safeParse(one).success) return NextResponse.json({ error: "Invalid user" }, { status: 400 });
+
+  const started = Date.now();
+  const results: RunResult[] = [];
+  // Post recurring transactions due up to yesterday (UTC), so no time zone gets one early. Opening the
+  // app posts anything due today in the user's own time zone.
+  await admin.rpc("run_due_recurring", { as_of: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10) });
+
+  const ids: string[] = [];
+  if (one) ids.push(one);
+  else {
+    for (let page = 0; ; page++) {
+      const { data } = await admin.from("profiles").select("user_id").not("onboarded_at", "is", null).order("user_id").range(page * 1000, page * 1000 + 999);
+      ids.push(...(data ?? []).map((p) => p.user_id));
+      if (!data || data.length < 1000) break;
+    }
+  }
+  let remaining = 0;
+  for (const [i, id] of ids.entries()) {
+    if (Date.now() - started > 50_000) {
+      remaining = ids.length - i;
+      break;
+    }
+    try {
+      results.push(await runNotificationsForUser(admin, id));
+    } catch {
+      results.push({ userId: id, sent: 0, skipped: 0, failed: 0, inApp: 0, error: "run_failed" });
+    }
+  }
+  const sum = (k: "sent" | "skipped" | "failed" | "inApp") => results.reduce((a, r) => a + r[k], 0);
+  return NextResponse.json({
+    users: results.length, remaining, sent: sum("sent"), skipped: sum("skipped"), failed: sum("failed"), inApp: sum("inApp"),
+    errors: results.filter((r) => r.error).length, ms: Date.now() - started,
+  });
+}

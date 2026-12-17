@@ -6,12 +6,12 @@ import { dedupeKey, detectInsights, factsHash, type EngineTxn, type Finding, typ
 import { displayFacts, fillSubject, SUBJECT_TOKEN, templateNarrative, type Narrative } from "@/lib/domain/narrative";
 import type { Json } from "@/lib/database.types";
 import { loadBudgetStatuses } from "@/lib/ledger/budgets";
-import { loadLedger } from "@/lib/ledger/server";
+import { loadLedger, type LedgerContext } from "@/lib/ledger/server";
 import { formatMinor } from "@/lib/money";
 
 /** Posted, non-deleted transactions of the last 7 months (enough for every detector's history window). */
-async function recentTransactions(): Promise<EngineTxn[]> {
-  const { supabase, workspace, today } = await loadLedger();
+async function recentTransactions(ctx: LedgerContext): Promise<EngineTxn[]> {
+  const { supabase, workspace, today } = ctx;
   const { data, error } = await supabase.rpc("insight_rows", { p_workspace: workspace.id, p_from: addMonths(startOfMonth(today), -7), p_to: today });
   if (error) throw new Error("Could not load transactions for insights");
   type Row = [string, string, string, number, number | null, string | null, string | null, string | null, string, boolean | null, boolean | null];
@@ -40,15 +40,15 @@ export type StoredInsight = {
  * AI wording is used only when an API key is configured and the user consented to AI insights.
  */
 /** Runs the detectors, stores new or changed findings and returns the current findings' keys. */
-async function runEngine(): Promise<string[]> {
-  const { supabase, workspace, profile, categories, wallets, today, currencies, baseCurrency } = await loadLedger();
+async function runEngine(ctx: LedgerContext): Promise<string[]> {
+  const { supabase, workspace, profile, user, categories, wallets, today, currencies, baseCurrency } = ctx;
   const base = currencies.find((c) => c.code === baseCurrency)!;
   const fmt = (m: number) => formatMinor(m, base);
   const [txns, budgets, { data: confirmed }, { data: consents }] = await Promise.all([
-    recentTransactions(),
-    loadBudgetStatuses(today),
+    recentTransactions(ctx),
+    loadBudgetStatuses(today, ctx),
     supabase.from("insights").select("subject_key, status_changed_at").eq("workspace_id", workspace.id).eq("code", "forgotten_subscription").eq("status", "confirmed_needed"),
-    supabase.from("current_consents").select("purpose, granted").eq("purpose", "ai_insights"),
+    supabase.from("current_consents").select("purpose, granted").eq("user_id", user.id).eq("purpose", "ai_insights"),
   ]);
   const confirmedSubscriptions = new Map<string, string>();
   for (const r of confirmed ?? []) if (r.status_changed_at) confirmedSubscriptions.set(r.subject_key, r.status_changed_at.slice(0, 10));
@@ -106,8 +106,9 @@ async function runEngine(): Promise<string[]> {
   return keys;
 }
 
-export const refreshInsights = cache(async (): Promise<StoredInsight[]> => {
-  const { supabase, workspace, today } = await loadLedger();
+export const refreshInsights = cache(async (ctx?: LedgerContext): Promise<StoredInsight[]> => {
+  const ledger = ctx ?? (await loadLedger());
+  const { supabase, workspace, today } = ledger;
   // Re-run the engine only when something it reads has changed (or on a new day).
   const [{ data: fingerprint }, { data: run }] = await Promise.all([
     supabase.rpc("insight_fingerprint", { p_workspace: workspace.id, p_today: today }),
@@ -116,7 +117,7 @@ export const refreshInsights = cache(async (): Promise<StoredInsight[]> => {
   let keys: string[];
   if (run && fingerprint && run.fingerprint === fingerprint) keys = run.dedupe_keys;
   else {
-    keys = await runEngine();
+    keys = await runEngine(ledger);
     if (fingerprint) {
       await supabase.from("insight_runs").upsert({ workspace_id: workspace.id, fingerprint, dedupe_keys: keys.slice(0, 500), ran_at: new Date().toISOString() }, { onConflict: "workspace_id" });
     }

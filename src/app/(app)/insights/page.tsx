@@ -17,10 +17,10 @@ const GROUPS: { key: Confidence; description: string }[] = [
 ];
 
 export default async function InsightsPage() {
-  const { supabase, currencies, baseCurrency } = await loadLedger();
+  const { supabase, user, currencies, baseCurrency } = await loadLedger();
   const [insights, { data: consents }] = await Promise.all([
     refreshInsights(),
-    supabase.from("current_consents").select("purpose, granted").eq("purpose", "ai_insights"),
+    supabase.from("current_consents").select("purpose, granted").eq("user_id", user.id).eq("purpose", "ai_insights"),
   ]);
   const base = currencies.find((c) => c.code === baseCurrency)!;
   const atStake = insights.reduce((a, i) => a + i.impact_minor, 0);
@@ -28,7 +28,8 @@ export default async function InsightsPage() {
 
   return (
     <>
-      <PageHeader title="Insights" description="Patterns in your spending and saving, worked out from your own transactions, with a practical next step for each." />
+      <PageHeader title="Insights" description="Patterns in your spending and saving, worked out from your own transactions, with a practical next step for each."
+        actions={<Link href="/reports" className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold hover:bg-surface-2">Quarterly report</Link>} />
       {insights.length === 0 ? (
         <section className="rounded-xl border border-border bg-surface p-6 text-sm">
           <h2 className="font-semibold">Nothing needs your attention right now</h2>

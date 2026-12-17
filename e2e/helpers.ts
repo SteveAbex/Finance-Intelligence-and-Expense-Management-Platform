@@ -11,7 +11,7 @@ function requireEnv(name: string): string {
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 export const PUBLISHABLE = requireEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
 export const SECRET = requireEnv("SUPABASE_SECRET_KEY");
-const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
+export const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
 
 export const admin = () => createClient(SUPABASE_URL, SECRET, { auth: { persistSession: false } });
 export const anonClient = () => createClient(SUPABASE_URL, PUBLISHABLE, { auth: { persistSession: false } });
@@ -82,4 +82,17 @@ export async function signIn(page: Page, email: string, password: string) {
     page.waitForURL((u) => !u.pathname.startsWith("/sign-in"), { timeout: 15_000 }),
     page.getByText(/Email or password is incorrect|confirm your email|Too many attempts/).first().waitFor({ timeout: 15_000 }),
   ]).catch(() => undefined);
+}
+
+/** All emails Mailpit holds for an address: subject and plain-text body. */
+export async function emailsTo(to: string): Promise<{ Subject: string; Text: string }[]> {
+  const res = await fetch(`${MAILPIT}/api/v1/search?limit=100&query=${encodeURIComponent(`to:"${to}"`)}`);
+  const body = (await res.json()) as { messages?: { ID: string }[] };
+  return Promise.all((body.messages ?? []).map(async (m) => (await (await fetch(`${MAILPIT}/api/v1/message/${m.ID}`)).json()) as { Subject: string; Text: string }));
+}
+
+/** Runs the scheduled notification job for one user, as Vercel Cron would. */
+export async function runCron(userId: string, baseURL = "http://127.0.0.1:3000") {
+  const res = await fetch(`${baseURL}/api/cron/notifications?user=${userId}`, { headers: { authorization: `Bearer ${requireEnv("CRON_SECRET")}` } });
+  return { status: res.status, body: (await res.json()) as { sent: number; skipped: number; failed: number; inApp: number; errors: number } };
 }
