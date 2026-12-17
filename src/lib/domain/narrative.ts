@@ -66,7 +66,7 @@ const TEMPLATES: Record<InsightCode, T> = {
     action: f.flags.essential
       ? `Check whether this is a one-off (for example a price rise or a yearly bill) and adjust your budget if the new level is here to stay.`
       : `Pause non-urgent ${s} spending for the rest of the month.`,
-    plan: `Review this month's ${s} transactions, mark any one-offs, and set or update a ${s} budget so you are alerted early next time.`,
+    plan: `Review this month's ${s} transactions, mark any one-offs, and set or update the budget for ${s} so you are alerted early next time.`,
     target: `Keep ${s} close to ${d.usual} a month.`,
     timeframe: `Rest of ${d.period}`,
   }),
