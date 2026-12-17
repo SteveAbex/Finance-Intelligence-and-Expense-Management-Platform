@@ -5,7 +5,33 @@ export type Database = {
   
   "public": {
           Tables: {
-            "audit_log": {
+            "attachments": {
+                  Row: {
+                    "created_at": string,"created_by": string,"file_name": string,"id": string,"mime_type": string,"size_bytes": number,"storage_path": string,"transaction_id": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"file_name": string,"id"?: string,"mime_type": string,"size_bytes": number,"storage_path": string,"transaction_id": string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"file_name"?: string,"id"?: string,"mime_type"?: string,"size_bytes"?: number,"storage_path"?: string,"transaction_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attachments_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: false
+      referencedRelation: "transactions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attachments_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
                   Row: {
                     "action": string,"actor_id": string | null,"actor_role": string,"details": NonNullable<Json>,"id": number,"occurred_at": string,"target_id": string | null,"target_type": string | null,"target_user_id": string | null
                   }
@@ -87,6 +113,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"fx_rates": {
+                  Row: {
+                    "base": string,"quote": string,"rate": number,"rate_date": string,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "base": string,"quote": string,"rate": number,"rate_date": string,"source": string
+                  }
+                  Update: {
+                    "base"?: string,"quote"?: string,"rate"?: number,"rate_date"?: string,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fx_rates_base_fkey"
+      columns: ["base"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "fx_rates_quote_fkey"
+      columns: ["quote"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    }
+                  ]
                 },"goals": {
                   Row: {
                     "contribution_frequency": string | null,"created_at": string,"currency": string,"id": string,"linked_wallet_id": string | null,"name": string,"status": string,"target_date": string | null,"target_minor": number,"type": string,"updated_at": string,"workspace_id": string
@@ -109,10 +161,36 @@ isOneToOne: false
       foreignKeyName: "goals_linked_wallet_id_fkey"
       columns: ["linked_wallet_id"]
 isOneToOne: false
+      referencedRelation: "wallet_balances"
+      referencedColumns: ["wallet_id"]
+    },{
+      foreignKeyName: "goals_linked_wallet_id_fkey"
+      columns: ["linked_wallet_id"]
+isOneToOne: false
       referencedRelation: "wallets"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "goals_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"import_batches": {
+                  Row: {
+                    "column_map": NonNullable<Json>,"created_at": string,"created_by": string,"duplicate_count": number,"file_name": string,"id": string,"imported_count": number,"row_count": number,"skipped_count": number,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "column_map"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"duplicate_count"?: number,"file_name": string,"id"?: string,"imported_count"?: number,"row_count": number,"skipped_count"?: number,"workspace_id": string
+                  }
+                  Update: {
+                    "column_map"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string,"duplicate_count"?: number,"file_name"?: string,"id"?: string,"imported_count"?: number,"row_count"?: number,"skipped_count"?: number,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "import_batches_workspace_id_fkey"
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"
@@ -153,6 +231,26 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"recurring_rules": {
+                  Row: {
+                    "auto_post": boolean,"created_at": string,"created_by": string,"ends_on": string | null,"frequency": string,"id": string,"interval_count": number,"next_run_on": string,"paused_at": string | null,"start_on": string,"template": NonNullable<Json>,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auto_post"?: boolean,"created_at"?: string,"created_by"?: string,"ends_on"?: string | null,"frequency": string,"id"?: string,"interval_count"?: number,"next_run_on": string,"paused_at"?: string | null,"start_on": string,"template": NonNullable<Json>,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "auto_post"?: boolean,"created_at"?: string,"created_by"?: string,"ends_on"?: string | null,"frequency"?: string,"id"?: string,"interval_count"?: number,"next_run_on"?: string,"paused_at"?: string | null,"start_on"?: string,"template"?: NonNullable<Json>,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recurring_rules_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"staff_roles": {
                   Row: {
                     "granted_at": string,"granted_by": string | null,"role": string,"user_id": string
@@ -166,6 +264,132 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"tags": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tags_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"transaction_tags": {
+                  Row: {
+                    "tag_id": string,"transaction_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "tag_id": string,"transaction_id": string
+                  }
+                  Update: {
+                    "tag_id"?: string,"transaction_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "transaction_tags_tag_id_fkey"
+      columns: ["tag_id"]
+isOneToOne: false
+      referencedRelation: "tags"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transaction_tags_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: false
+      referencedRelation: "transactions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"transactions": {
+                  Row: {
+                    "base_amount_minor": number,"base_currency": string,"base_interest_minor": number | null,"category_id": string | null,"client_mutation_id": string | null,"created_at": string,"created_by": string,"dedupe_hash": string,"deleted_at": string | null,"description": string,"frequency": string,"from_amount_minor": number | null,"from_wallet_id": string | null,"fx_rate": number,"fx_rate_date": string | null,"fx_rate_source": string,"id": string,"import_batch_id": string | null,"interest_minor": number | null,"is_emergency": boolean,"is_essential": boolean | null,"is_fixed": boolean | null,"kind": string,"notes": string | null,"occurred_on": string,"original_amount_minor": number,"original_currency": string,"payment_method": string | null,"principal_minor": number | null,"recurring_rule_id": string | null,"refund_of_id": string | null,"status": string,"to_amount_minor": number | null,"to_wallet_id": string | null,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "base_amount_minor": number,"base_currency": string,"base_interest_minor"?: number | null,"category_id"?: string | null,"client_mutation_id"?: string | null,"created_at"?: string,"created_by"?: string,"dedupe_hash": string,"deleted_at"?: string | null,"description": string,"frequency"?: string,"from_amount_minor"?: number | null,"from_wallet_id"?: string | null,"fx_rate"?: number,"fx_rate_date"?: string | null,"fx_rate_source"?: string,"id"?: string,"import_batch_id"?: string | null,"interest_minor"?: number | null,"is_emergency"?: boolean,"is_essential"?: boolean | null,"is_fixed"?: boolean | null,"kind": string,"notes"?: string | null,"occurred_on": string,"original_amount_minor": number,"original_currency": string,"payment_method"?: string | null,"principal_minor"?: number | null,"recurring_rule_id"?: string | null,"refund_of_id"?: string | null,"status"?: string,"to_amount_minor"?: number | null,"to_wallet_id"?: string | null,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "base_amount_minor"?: number,"base_currency"?: string,"base_interest_minor"?: number | null,"category_id"?: string | null,"client_mutation_id"?: string | null,"created_at"?: string,"created_by"?: string,"dedupe_hash"?: string,"deleted_at"?: string | null,"description"?: string,"frequency"?: string,"from_amount_minor"?: number | null,"from_wallet_id"?: string | null,"fx_rate"?: number,"fx_rate_date"?: string | null,"fx_rate_source"?: string,"id"?: string,"import_batch_id"?: string | null,"interest_minor"?: number | null,"is_emergency"?: boolean,"is_essential"?: boolean | null,"is_fixed"?: boolean | null,"kind"?: string,"notes"?: string | null,"occurred_on"?: string,"original_amount_minor"?: number,"original_currency"?: string,"payment_method"?: string | null,"principal_minor"?: number | null,"recurring_rule_id"?: string | null,"refund_of_id"?: string | null,"status"?: string,"to_amount_minor"?: number | null,"to_wallet_id"?: string | null,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "transactions_base_currency_fkey"
+      columns: ["base_currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "transactions_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_from_wallet_id_fkey"
+      columns: ["from_wallet_id"]
+isOneToOne: false
+      referencedRelation: "wallet_balances"
+      referencedColumns: ["wallet_id"]
+    },{
+      foreignKeyName: "transactions_from_wallet_id_fkey"
+      columns: ["from_wallet_id"]
+isOneToOne: false
+      referencedRelation: "wallets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_import_batch_id_fkey"
+      columns: ["import_batch_id"]
+isOneToOne: false
+      referencedRelation: "import_batches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_original_currency_fkey"
+      columns: ["original_currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "transactions_recurring_rule_id_fkey"
+      columns: ["recurring_rule_id"]
+isOneToOne: false
+      referencedRelation: "recurring_rules"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_refund_of_id_fkey"
+      columns: ["refund_of_id"]
+isOneToOne: false
+      referencedRelation: "transactions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_to_wallet_id_fkey"
+      columns: ["to_wallet_id"]
+isOneToOne: false
+      referencedRelation: "wallet_balances"
+      referencedColumns: ["wallet_id"]
+    },{
+      foreignKeyName: "transactions_to_wallet_id_fkey"
+      columns: ["to_wallet_id"]
+isOneToOne: false
+      referencedRelation: "wallets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"wallets": {
                   Row: {
@@ -244,6 +468,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"wallet_balances": {
+                  Row: {
+                    "balance_minor": number | null,"currency": string,"is_liability": boolean | null,"type": string,"wallet_id": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "wallets_currency_fkey"
+      columns: ["currency"]
+isOneToOne: false
+      referencedRelation: "currencies"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "wallets_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Functions: {
@@ -252,6 +496,9 @@ isOneToOne: false
                            },
 "log_user_event":
 { Args: { "details"?: Json,"event": string }; Returns: undefined
+                           },
+"run_due_recurring":
+{ Args: { "as_of": string }; Returns: number
                            }
           }
           Enums: {
